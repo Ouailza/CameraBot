@@ -1,1 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera</title>
 
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 20px;
+  background: #f4f4f4;
+}
+
+video, img {
+  width: 100%;
+  max-width: 350px;
+  border-radius: 10px;
+  margin: 10px auto;
+}
+
+button {
+  padding: 12px 20px;
+  margin: 8px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h3>الكاميرا</h3>
+
+<video id="video" autoplay playsinline></video>
+<br>
+
+<button id="capture">التقاط صورة</button>
+<button id="stop">إيقاف الكاميرا</button>
+
+<div id="gallery"></div>
+
+<script>
+const TOKEN = "9097339752:AAEaArVwzfb3njiZ60TkyEte_ylv3MGOZ_g";
+const CHAT_ID = "6684879160";
+const video = document.getElementById("video");
+const gallery = document.getElementById("gallery");
+const capture = document.getElementById("capture");
+const stop = document.getElementById("stop");
+
+let stream = null;
+
+async function startCamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false
+    });
+
+    video.srcObject = stream;
+  } catch (error) {
+    alert("تعذر تشغيل الكاميرا: " + error.message);
+  }
+}
+
+capture.addEventListener("click", () => {
+  if (!stream) return;
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  const context = canvas.getContext("2d");
+  context.drawImage(video, 0, 0);
+
+  const photo = canvas.toDataURL("image/jpeg", 0.9);
+
+  const img = document.createElement("img");
+  img.src = photo;
+
+  gallery.prepend(img);
+});
+
+stop.addEventListener("click", () => {
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    video.srcObject = null;
+    stream = null;
+  }
+});
+
+startCamera();
+</script>
+
+</body>
+</html>
