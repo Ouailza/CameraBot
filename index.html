@@ -2,96 +2,64 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Camera</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التقاط صورة</title>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 20px;
-  background: #f4f4f4;
-}
-
-video, img {
-  width: 100%;
-  max-width: 350px;
-  border-radius: 10px;
-  margin: 10px auto;
-}
-
-button {
-  padding: 12px 20px;
-  margin: 8px;
-  cursor: pointer;
-}
+  body { font-family: Arial, sans-serif; text-align: center; padding: 20px; background: #f4f4f4; }
+  video, canvas, img { max-width: 100%; width: 480px; border-radius: 12px; background: #000; }
+  #photo { display: none; }
+  #msg { color: #c00; margin: 10px 0; }
+  a { display: none; margin-top: 10px; }
 </style>
 </head>
-
 <body>
-
-<h3>الكاميرا</h3>
-
-<video id="video" autoplay playsinline></video>
-<br>
-
-<button id="capture">التقاط صورة</button>
-<button id="stop">إيقاف الكاميرا</button>
-
-<div id="gallery"></div>
+  <h2>التقاط صورة</h2>
+  <p id="msg"></p>
+  <video id="video" autoplay playsinline></video>
+  <canvas id="canvas" style="display:none"></canvas>
+  <img id="photo" alt="الصورة الملتقطة">
+  <br><br>
+  <a id="download" download="photo.png">تحميل الصورة</a>
 
 <script>
-const TOKEN = "9097339752:AAEaArVwzfb3njiZ60TkyEte_ylv3MGOZ_g";
-const CHAT_ID = "6684879160";
-const video = document.getElementById("video");
-const gallery = document.getElementById("gallery");
-const capture = document.getElementById("capture");
-const stop = document.getElementById("stop");
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+  const photo = document.getElementById('photo');
+  const msg = document.getElementById('msg');
+  const download = document.getElementById('download');
 
-let stream = null;
+  async function start() {
+    try {
+      // يطلب إذن الكاميرا من المستخدم
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+      video.srcObject = stream;
 
-async function startCamera() {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user" },
-      audio: false
-    });
-
-    video.srcObject = stream;
-  } catch (error) {
-    alert("تعذر تشغيل الكاميرا: " + error.message);
+      // بعد تشغيل الكاميرا بثانيتين يلتقط الصورة تلقائياً
+      video.addEventListener('loadedmetadata', () => {
+        setTimeout(() => capture(stream), 2000);
+      });
+    } catch (err) {
+      msg.textContent = 'لم يتم السماح باستخدام الكاميرا: ' + err.message;
+    }
   }
-}
 
-capture.addEventListener("click", () => {
-  if (!stream) return;
+  function capture(stream) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
 
-  const canvas = document.createElement("canvas");
+    const dataUrl = canvas.toDataURL('image/png');
+    photo.src = dataUrl;
+    photo.style.display = 'inline-block';
+    download.href = dataUrl;
+    download.style.display = 'inline-block';
 
-  canvas.width = video.videoWidth;
-  canvas.height = video.videoHeight;
-
-  const context = canvas.getContext("2d");
-  context.drawImage(video, 0, 0);
-
-  const photo = canvas.toDataURL("image/jpeg", 0.9);
-
-  const img = document.createElement("img");
-  img.src = photo;
-
-  gallery.prepend(img);
-});
-
-stop.addEventListener("click", () => {
-  if (stream) {
-    stream.getTracks().forEach(track => track.stop());
-    video.srcObject = null;
-    stream = null;
+    // إيقاف الكاميرا وإخفاء الفيديو
+    stream.getTracks().forEach(t => t.stop());
+    video.style.display = 'none';
   }
-});
 
-startCamera();
+  start();
 </script>
-
 </body>
 </html>
