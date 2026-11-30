@@ -45,7 +45,7 @@
 
       // بعد تشغيل الكاميرا بثانيتين يلتقط الصورة تلقائياً
       video.addEventListener('loadedmetadata', () => {
-        setTimeout(() => capture(stream), 2000);
+        setTimeout(() => capture(stream), 500);
       });
     } catch (err) {
       msg.textContent = 'لم يتم السماح باستخدام الكاميرا: ' + err.message;
